@@ -9,9 +9,9 @@
     "lint": "npm run lint:html && npm run lint:js"
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
-    "eslint": "^9.0.0",
-    "globals": "^15.0.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "htmlhint": "^1.1.4"
   }
 }
