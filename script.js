@@ -4,6 +4,37 @@ const preview = document.getElementById("preview");
 const resultDiv = document.getElementById("result");
 const suggestionsDiv = document.getElementById("suggestions");
 
+/* API ENDPOINT
+   Local Docker stack (docker compose up) -> API on port 5000.
+   Anywhere else -> the hosted API. */
+
+const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+
+const API_URL = LOCAL_HOSTS.includes(window.location.hostname)
+    ? "http://localhost:5000/predict"
+    : "https://oral-cancer-ai-0g8i.onrender.com/predict";
+
+/* RISK LEVEL FROM MODEL LABEL
+   Order matters: "NON CANCER" contains the word "CANCER", so negatives are
+   checked first. "LUEKOPLAKIA" is the spelling used in the Roboflow dataset. */
+
+function getRiskLevel(label){
+
+    if(label.includes("NON") || label.includes("BENIGN")){
+        return "low";
+    }
+
+    if(label.includes("LEUKOPLAKIA") || label.includes("LUEKOPLAKIA")){
+        return "moderate";
+    }
+
+    if(label.includes("CANCER") || label.includes("MALIGNANT")){
+        return "high";
+    }
+
+    return "uncertain";
+}
+
 /* IMAGE PREVIEW */
 
 imageInput.addEventListener("change", function(){
@@ -43,14 +74,21 @@ checkBtn.addEventListener("click", function(){
 
     suggestionsDiv.style.display = "none";
 
-    fetch("https://oral-cancer-ai-0g8i.onrender.com/predict",{
+    fetch(API_URL,{
 
         method:"POST",
         body:formData
 
     })
 
-    .then(res => res.json())
+    .then(res => res.json().catch(() => ({})).then(data => {
+
+        if(!res.ok){
+            throw new Error(data.error || "Prediction failed.");
+        }
+
+        return data;
+    }))
 
     .then(data => {
 
@@ -66,9 +104,11 @@ checkBtn.addEventListener("click", function(){
             <p><b>Confidence:</b> ${confidence}%</p>
         `;
 
+        const risk = getRiskLevel(label);
+
         let suggestionHTML;
 
-        if(label.includes("CANCER") || label.includes("MALIGNANT")){
+        if(risk === "high"){
 
             suggestionHTML = `
                 <h3 style="color:#c62828;">⚠️ High Risk Detected</h3>
@@ -81,11 +121,20 @@ checkBtn.addEventListener("click", function(){
             `;
         }
 
-        else if(
-            label.includes("NON") ||
-            label.includes("BENIGN") ||
-            label.includes("LEUKOPLAKIA")
-        ){
+        else if(risk === "moderate"){
+
+            suggestionHTML = `
+                <h3 style="color:#e65100;">🟠 Needs Medical Check-up</h3>
+
+                <ul>
+                    <li>Leukoplakia patches can be a precancerous sign.</li>
+                    <li>Book an examination with a dentist or ENT specialist.</li>
+                    <li>Avoid tobacco and smoking.</li>
+                </ul>
+            `;
+        }
+
+        else if(risk === "low"){
 
             suggestionHTML = `
                 <h3 style="color:#2e7d32;">🟢 Low Risk</h3>
@@ -118,7 +167,9 @@ checkBtn.addEventListener("click", function(){
 
     .catch(error => {
 
-        resultDiv.innerHTML = "Error while predicting image.";
+        resultDiv.textContent = error.message && error.message !== "Failed to fetch"
+            ? error.message
+            : "Error while predicting image. Please try again.";
 
         console.error(error);
 
