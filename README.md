@@ -68,3 +68,33 @@ ai-based-oral-cancer-detection/
    ```
 
 2. Open the project
+
+## 🔧 DevOps
+
+| Practice | Implementation |
+|---|---|
+| Version control | Git + GitHub, branch → Pull Request → `main` (see [CONTRIBUTING.md](CONTRIBUTING.md)) |
+| Containerization | [Dockerfile](Dockerfile) (unprivileged nginx, healthcheck) + [docker-compose.yml](docker-compose.yml) |
+| CI | [.github/workflows/ci.yml](.github/workflows/ci.yml): HTML/JS lint, Docker build, container smoke test |
+| CD | [.github/workflows/cd.yml](.github/workflows/cd.yml): publishes image to GitHub Container Registry on `main` and `v*` tags |
+| Dependency updates | [Dependabot](.github/dependabot.yml) for Actions, npm and Docker base image |
+
+### Run with Docker
+
+```bash
+docker compose up --build
+# open http://localhost:8080
+```
+
+### Run the image published by CD
+
+```bash
+docker run -p 8080:8080 ghcr.io/swamiom10/ai-based-oral-cancer-detection:latest
+```
+
+### Lint locally
+
+```bash
+npm install
+npm run lint
+```
