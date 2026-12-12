@@ -1,5 +1,5 @@
 # Static frontend served by unprivileged nginx
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 
 LABEL org.opencontainers.image.title="ai-based-oral-cancer-detection" \
       org.opencontainers.image.description="Oral cancer awareness and preliminary AI screening frontend" \
