@@ -66,7 +66,7 @@ checkBtn.addEventListener("click", function(){
             <p><b>Confidence:</b> ${confidence}%</p>
         `;
 
-        let suggestionHTML = "";
+        let suggestionHTML;
 
         if(label.includes("CANCER") || label.includes("MALIGNANT")){
 
