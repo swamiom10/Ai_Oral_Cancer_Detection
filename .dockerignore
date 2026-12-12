@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+*.md
+docker-compose.yml
+Dockerfile
+.dockerignore
+package*.json
+eslint.config.js
+.htmlhintrc
