@@ -8,3 +8,4 @@ Dockerfile
 package*.json
 eslint.config.js
 .htmlhintrc
+api
